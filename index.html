@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トークの種 -&Yバージョン-</title>
+<style>
+  :root {
+    --seed: #e2969f;
+    --sprout: #cf5763;
+    --flower: #B3202C;
+    --paper: #ffffff;
+    --ink: #2b2b2b;
+    --line: #f0dede;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #ffffff;
+    font-family: "Hiragino Sans", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 60px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h1 .brand-mark { color: var(--sprout); }
+  .subtitle {
+    font-size: 13px;
+    color: #999999;
+    margin-bottom: 22px;
+    text-align: center;
+    line-height: 1.6;
+    max-width: 360px;
+  }
+
+  .room-box {
+    width: 100%;
+    max-width: 360px;
+    background: #fff7f7;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .room-row { display: flex; align-items: center; gap: 10px; }
+  .room-row svg { color: var(--flower); flex-shrink: 0; }
+  .room-info { flex: 1; min-width: 0; }
+  .room-label { font-size: 11px; color: #a89a9b; }
+  .room-code { font-size: 19px; font-weight: 700; letter-spacing: 0.1em; color: var(--flower); }
+  .copy-btn {
+    border: 1px solid var(--flower);
+    background: #fff;
+    color: var(--flower);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .copy-btn:active { transform: scale(0.96); }
+  .copy-btn.copied { background: var(--flower); color: #fff; }
+  .sync-status {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #a89a9b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+  .sync-dot.online { background: #3fa15a; }
+  .sync-dot.offline { background: #c94b4b; }
+  .last-drawn-by {
+    font-size: 12px;
+    color: var(--flower);
+    font-weight: 600;
+    min-height: 16px;
+    margin-bottom: 4px;
+  }
+  .room-change-link {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #a89a9b;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .room-change-row {
+    display: none;
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .room-change-row.open { display: flex; }
+  .room-change-row input {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    outline: none;
+    font-family: inherit;
+    min-width: 0;
+    text-transform: uppercase;
+  }
+  .room-change-row button {
+    border: 1px solid var(--flower);
+    background: var(--flower);
+    color: #fff;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .name-row {
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .name-row label { font-size: 12px; color: #999; white-space: nowrap; }
+  .name-row input {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+    min-width: 0;
+  }
+  .name-row input:focus { border-color: var(--sprout); }
+
+  .growth-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 16px 8px 10px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .growth-toggle svg { color: var(--sprout); flex-shrink: 0; }
+  .growth-toggle .switch {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: #e6d6d8;
+    position: relative;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .growth-toggle .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .growth-toggle.on .switch { background: var(--sprout); }
+  .growth-toggle.on .switch::after { transform: translateX(16px); }
+  .growth-toggle .label { font-size: 13px; }
+  .growth-toggle .label .sub { display: block; font-size: 11px; color: #a89a9b; }
+
+  .stage-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+    min-height: 20px;
+  }
+  .stage-dots .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ecd7d9;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .stage-dots .dot.active { transform: scale(1.25); }
+  .stage-dots .dot.seed.active { background: var(--seed); }
+  .stage-dots .dot.sprout.active { background: var(--sprout); }
+  .stage-dots .dot.flower.active { background: var(--flower); }
+  .stage-dots .arrow { color: #d9bdc0; font-size: 11px; }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  .filters.disabled { opacity: 0.35; pointer-events: none; }
+  .filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: #999999;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-btn svg { width: 14px; height: 14px; }
+  .filter-btn:hover { border-color: var(--sprout); color: var(--sprout); }
+  .filter-btn.active {
+    background: var(--sprout);
+    border-color: var(--sprout);
+    color: #fff;
+  }
+
+  .card-stage {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 400px;
+    height: 340px;
+    margin-bottom: 26px;
+  }
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,.2,.2,1);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    box-shadow: 0 10px 28px rgba(179,32,44,0.12), 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid var(--line);
+  }
+  .card-back {
+    background: repeating-linear-gradient(135deg, #fff 0 14px, #fdf0f1 14px 28px);
+    color: var(--sprout);
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-back .seed-mark {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--seed);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--seed);
+  }
+  .card-back .title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .card-back .hint {
+    font-size: 12px;
+    color: #a89a9b;
+    letter-spacing: 0.05em;
+  }
+  .card-front {
+    background: #fff;
+    transform: rotateY(180deg);
+    flex-direction: column;
+    gap: 16px;
+  }
+  .level-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: #fff;
+    align-self: center;
+  }
+  .level-tag svg { width: 14px; height: 14px; }
+  .level-tag.light { background: var(--seed); }
+  .level-tag.medium { background: var(--sprout); }
+  .level-tag.deep { background: var(--flower); }
+  .question-text {
+    font-size: 18px;
+    line-height: 1.65;
+    font-weight: 600;
+  }
+  .card-number {
+    font-size: 11px;
+    color: #c9a7ab;
+    margin-top: auto;
+  }
+
+  .draw-btn {
+    background: var(--sprout);
+    color: #fff;
+    border: none;
+    padding: 15px 46px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(179,32,44,0.25);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .draw-btn:active { transform: scale(0.97); }
+  .draw-btn:hover { box-shadow: 0 8px 22px rgba(179,32,44,0.32); }
+  .status {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #a89a9b;
+    text-align: center;
+  }
+  .reset-link {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--flower);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+  footer {
+    margin-top: 36px;
+    font-size: 11px;
+    color: #ddc4c6;
+  }
+</style>
+</head>
+<body>
+
+  <div id="debug-banner" style="display:none; position:fixed; top:0; left:0; right:0; background:#B3202C; color:#fff; font-size:12px; padding:8px 12px; z-index:9999; text-align:center;"></div>
+
+  <h1><span class="brand-mark">トークの種</span> -&Yバージョン-</h1>
+  <div class="subtitle">「トークの種」の仕組みをモチーフに、種→芽→花の3段階で会話を深めていく質問カードです。全100問。</div>
+
+  <div class="room-box">
+    <div class="room-row">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 14 0"/></svg>
+      <div class="room-info">
+        <div class="room-label">この会場のコード（同じファイルを開いた人と自動で同室になります）</div>
+        <div class="room-code" id="room-code-display">------</div>
+      </div>
+      <button class="copy-btn" id="copy-link-btn">リンクをコピー</button>
+    </div>
+    <div class="sync-status" id="sync-status"><span class="sync-dot"></span><span>同期を準備中…</span></div>
+    <button class="room-change-link" id="room-change-link">別の部屋コードに変更する</button>
+    <div class="room-change-row" id="room-change-row">
+      <input type="text" id="room-change-input" maxlength="10" placeholder="例：DINNER02">
+      <button id="room-change-apply">適用</button>
+    </div>
+  </div>
+
+  <div class="name-row">
+    <label for="name-input">あなたの名前（任意）</label>
+    <input type="text" id="name-input" maxlength="12" placeholder="例：太郎">
+  </div>
+
+  <div class="growth-toggle on" id="sync-toggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 14 0"/></svg>
+    <span class="label">全員と同期<span class="sub">OFFで自分の画面だけで完結</span></span>
+    <span class="switch"></span>
+  </div>
+
+  <div class="growth-toggle" id="growth-toggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V10"/><path d="M12 10c0-4-3-6-7-6 0 4 3 7 7 6z"/><path d="M12 13c0-3 3-5 7-5 0 3-3 6-7 5z"/></svg>
+    <span class="label">成長モード<span class="sub">種→芽→花の順にしか出ません</span></span>
+    <span class="switch"></span>
+  </div>
+
+  <div class="last-drawn-by" id="last-drawn-by"></div>
+
+  <div class="stage-dots" id="stage-dots"></div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="card-stage">
+    <div class="card" id="card">
+      <div class="card-face card-back">
+        <div class="seed-mark">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c4 3 6 7 6 11a6 6 0 1 1-12 0c0-4 2-8 6-11z"/></svg>
+        </div>
+        <div class="title">タップしてカードを引く</div>
+        <div class="hint">TAP TO DRAW</div>
+      </div>
+      <div class="card-face card-front">
+        <span class="level-tag" id="tag"></span>
+        <div class="question-text" id="question-text">ボタンを押してスタート</div>
+        <div class="card-number" id="card-number"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="draw-btn" id="draw-btn">カードを引く</button>
+  <div class="status" id="status"></div>
+  <button class="reset-link" id="reset-link" style="display:none;">最初からやり直す</button>
+
+  <footer>&Y Question Card Tool — motif: 「トークの種」</footer>
+
+<script>
+const ICONS = {
+  seed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c4 3 6 7 6 11a6 6 0 1 1-12 0c0-4 2-8 6-11z"/></svg>',
+  sprout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21V10"/><path d="M12 10c0-4-3-6-7-6 0 4 3 7 7 6z"/><path d="M12 13c0-3 3-5 7-5 0 3-3 6-7 5z"/></svg>',
+  flower: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7.5" r="2.3"/><circle cx="16.5" cy="12" r="2.3"/><circle cx="12" cy="16.5" r="2.3"/><circle cx="7.5" cy="12" r="2.3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>',
+};
+
+const QUESTIONS = [
+  // 種：レベル1（気軽に）
+  {c:"light", t:"最近ハマっていることは？"},
+  {c:"light", t:"好きな食べ物ベスト3は？"},
+  {c:"light", t:"休日の過ごし方は？"},
+  {c:"light", t:"学生時代の部活・サークルは？"},
+  {c:"light", t:"好きな季節はいつ？"},
+  {c:"light", t:"朝型？夜型？"},
+  {c:"light", t:"好きな映画のジャンルは？"},
+  {c:"light", t:"今一番行きたい国は？"},
+  {c:"light", t:"子供の頃の夢は？"},
+  {c:"light", t:"好きな動物は？"},
+  {c:"light", t:"コンビニで必ず買うものは？"},
+  {c:"light", t:"カラオケの十八番は？"},
+  {c:"light", t:"猫派？犬派？"},
+  {c:"light", t:"好きな飲み物は？（お酒でもソフトドリンクでも）"},
+  {c:"light", t:"出身地のおすすめスポットは？"},
+  {c:"light", t:"最近笑ったことは？"},
+  {c:"light", t:"好きな音楽ジャンルは？"},
+  {c:"light", t:"スマホの待受画面は何？"},
+  {c:"light", t:"もし1日休みがもらえたら何する？"},
+  {c:"light", t:"好きなコンビニスイーツは？"},
+  {c:"light", t:"得意料理は？"},
+  {c:"light", t:"最近買ってよかったものは？"},
+  {c:"light", t:"好きな漫画・アニメは？"},
+  {c:"light", t:"旅行するなら海と山どっちが好き？"},
+  {c:"light", t:"朝ごはん派？食べない派？"},
+  {c:"light", t:"好きな四字熟語や座右の銘は？"},
+  {c:"light", t:"一番好きな曜日は？"},
+  {c:"light", t:"最近ハマっているYouTubeやSNSは？"},
+  {c:"light", t:"昔から変わらない趣味は？"},
+  {c:"light", t:"自分を動物に例えると？"},
+  // 芽：レベル2（少し踏み込む）
+  {c:"medium", t:"今の仕事のやりがいは何？"},
+  {c:"medium", t:"これまでで一番嬉しかった仕事の瞬間は？"},
+  {c:"medium", t:"&Yに入ろうと思った決め手は？"},
+  {c:"medium", t:"尊敬する人は誰？"},
+  {c:"medium", t:"大事にしている価値観は？"},
+  {c:"medium", t:"今、一番頑張っていることは？"},
+  {c:"medium", t:"5年後どうなっていたい？"},
+  {c:"medium", t:"最近学んだことで印象に残っていることは？"},
+  {c:"medium", t:"これまでで一番の失敗と、そこから学んだことは？"},
+  {c:"medium", t:"自分の強みだと思うことは？"},
+  {c:"medium", t:"モチベーションが上がる瞬間は？"},
+  {c:"medium", t:"今までで一番影響を受けた本や言葉は？"},
+  {c:"medium", t:"どんな時に「成長したな」と感じる？"},
+  {c:"medium", t:"自分にとって「仲間」とはどんな存在？"},
+  {c:"medium", t:"これまでで一番挑戦したと思うことは？"},
+  {c:"medium", t:"今のチームの好きなところは？"},
+  {c:"medium", t:"仕事以外で頑張っていることは？"},
+  {c:"medium", t:"何をしている時が一番自分らしいと感じる？"},
+  {c:"medium", t:"これまでで一番ワクワクした瞬間は？"},
+  {c:"medium", t:"人生で大切にしている習慣は？"},
+  {c:"medium", t:"どんな時に人に感謝を感じる？"},
+  {c:"medium", t:"今の自分に一番必要なものは？"},
+  {c:"medium", t:"誰かに助けられたエピソードは？"},
+  {c:"medium", t:"逆に誰かを助けた経験は？"},
+  {c:"medium", t:"これまでで一番印象に残っている褒め言葉は？"},
+  {c:"medium", t:"どんな1日だったら「今日は最高だった」と思える？"},
+  {c:"medium", t:"自分の中の「譲れないルール」は？"},
+  {c:"medium", t:"これまでの人生で一番の転機は？"},
+  {c:"medium", t:"好きな仕事の進め方（1人で？チームで？）は？"},
+  {c:"medium", t:"これから挑戦してみたいことは？"},
+  {c:"medium", t:"今の自分を一言で表すと？"},
+  {c:"medium", t:"どんな人と一緒にいると居心地がいい？"},
+  {c:"medium", t:"これまでで一番の「成功体験」は？"},
+  {c:"medium", t:"最近「これはよかった」と思った決断は？"},
+  {c:"medium", t:"自分が大事にしている口癖やマイルールは？"},
+  // 花：レベル3（深く語る）
+  {c:"deep", t:"今、心の中に持っている目標は？"},
+  {c:"deep", t:"これまでの人生で一番きつかった時期はいつ？どう乗り越えた？"},
+  {c:"deep", t:"「自分らしさ」って何だと思う？"},
+  {c:"deep", t:"これまでで一番怖かった決断は？"},
+  {c:"deep", t:"もし失敗しても絶対にやりたいことは？"},
+  {c:"deep", t:"今の自分に一番伝えたい言葉は？"},
+  {c:"deep", t:"これまでの人生で一番後悔していることは？"},
+  {c:"deep", t:"誰にも言ったことがない目標はある？"},
+  {c:"deep", t:"これまでで一番自分を誇りに思えた瞬間は？"},
+  {c:"deep", t:"「変わりたい」と思ったきっかけは？"},
+  {c:"deep", t:"今、一番向き合っている課題は何？"},
+  {c:"deep", t:"これまでで一番自分を支えてくれた言葉は？"},
+  {c:"deep", t:"自分にとって「幸せ」とはどんな状態？"},
+  {c:"deep", t:"これまでの人生で一番大きな決断は？"},
+  {c:"deep", t:"今、心配していることは何かある？"},
+  {c:"deep", t:"これまでで一番自分が変わったと思う瞬間は？"},
+  {c:"deep", t:"自分の弱さとどう向き合っている？"},
+  {c:"deep", t:"これまでで一番勇気を出したことは？"},
+  {c:"deep", t:"これから10年後、どんな自分でありたい？"},
+  {c:"deep", t:"今の自分に足りないと思うものは？"},
+  {c:"deep", t:"これまでで一番孤独を感じた瞬間は？"},
+  {c:"deep", t:"誰かに救われたと感じた瞬間は？"},
+  {c:"deep", t:"自分にとって「本当の成功」とは？"},
+  {c:"deep", t:"これまでで一番自分を信じられなかった瞬間は？"},
+  {c:"deep", t:"今、一番大切にしたい人間関係は？"},
+  {c:"deep", t:"これまでの人生で一番大きな挑戦は？"},
+  {c:"deep", t:"自分が一番恐れていることは？"},
+  {c:"deep", t:"これまでで一番「これでよかった」と思えた選択は？"},
+  {c:"deep", t:"今の自分に一番聞いてほしいことは？"},
+  {c:"deep", t:"これまでで一番人に助けを求めた瞬間は？"},
+  {c:"deep", t:"自分の中で一番大事にしている価値観はどこから来た？"},
+  {c:"deep", t:"これまでの人生で一番感謝している出来事は？"},
+  {c:"deep", t:"今、心から達成したいと思っていることは？"},
+  {c:"deep", t:"これまでで一番「自分ごと」として頑張れたことは？"},
+  {c:"deep", t:"「My Value is...」— 自分の価値は何だと思う？"},
+];
+
+const LEVELS = ["light", "medium", "deep"];
+const LEVEL_META = {
+  light:  { label: "種", sub: "Lv.1", icon: "seed",   dot: "seed" },
+  medium: { label: "芽", sub: "Lv.2", icon: "sprout", dot: "sprout" },
+  deep:   { label: "花", sub: "Lv.3", icon: "flower", dot: "flower" },
+};
+
+let currentFilter = "all";
+let growthMode = false;
+let growthStage = 0;
+let growthDecks = {};
+let deck = [];
+let drawnCount = 0;
+let isFlipped = false;
+let currentIndex = null;
+
+const cardEl = document.getElementById("card");
+const questionTextEl = document.getElementById("question-text");
+const tagEl = document.getElementById("tag");
+const cardNumberEl = document.getElementById("card-number");
+const statusEl = document.getElementById("status");
+const drawBtn = document.getElementById("draw-btn");
+const resetLink = document.getElementById("reset-link");
+const filtersEl = document.getElementById("filters");
+const growthToggleEl = document.getElementById("growth-toggle");
+const stageDotsEl = document.getElementById("stage-dots");
+const roomCodeDisplay = document.getElementById("room-code-display");
+const copyLinkBtn = document.getElementById("copy-link-btn");
+const syncStatusEl = document.getElementById("sync-status");
+const syncToggleEl = document.getElementById("sync-toggle");
+const nameInputEl = document.getElementById("name-input");
+const lastDrawnByEl = document.getElementById("last-drawn-by");
+const roomChangeLink = document.getElementById("room-change-link");
+const roomChangeRow = document.getElementById("room-change-row");
+const roomChangeInput = document.getElementById("room-change-input");
+const roomChangeApplyBtn = document.getElementById("room-change-apply");
+
+// ---- リアルタイム同期（ntfy.sh を使った無認証の簡易pub/sub） ----
+// 静的HTMLだけでは複数端末間の共有はできないため、外部の中継サービスを利用しています。
+// トピック名にはアプリ固有のプレフィックスを付け、他の利用者との衝突を避けています。
+const NTFY_BASE = "https://ntfy.sh";
+const ROOM_TOPIC_PREFIX = "andy-talkseed-";
+let roomCode = "";
+let syncEnabled = true;
+const clientId = Math.random().toString(36).slice(2, 10);
+let myName = "";
+let sinceCursor = null;
+let pollTimer = null;
+const processedMsgIds = new Set();
+const groupSeenIdx = new Set();
+let lastAppliedIdx = null;
+
+function poolForLevel(level) {
+  return QUESTIONS.reduce((acc, q, i) => { if (q.c === level) acc.push(i); return acc; }, []);
+}
+
+function buildFilters() {
+  const options = [
+    { key: "all", label: "すべて", icon: null },
+    { key: "light", label: LEVEL_META.light.label, icon: ICONS.seed },
+    { key: "medium", label: LEVEL_META.medium.label, icon: ICONS.sprout },
+    { key: "deep", label: LEVEL_META.deep.label, icon: ICONS.flower },
+  ];
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (opt.key === "all" ? " active" : "");
+    btn.innerHTML = (opt.icon ? opt.icon : "") + "<span>" + opt.label + "</span>";
+    btn.dataset.key = opt.key;
+    bindTap(btn, () => {
+      currentFilter = opt.key;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      resetDeck();
+    });
+    filtersEl.appendChild(btn);
+  });
+}
+
+function buildStageDots() {
+  stageDotsEl.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    if (i > 0) {
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.textContent = "→";
+      stageDotsEl.appendChild(arrow);
+    }
+    const dot = document.createElement("span");
+    dot.className = "dot " + LEVEL_META[lv].dot;
+    dot.dataset.level = lv;
+    stageDotsEl.appendChild(dot);
+  });
+}
+
+function updateStageDots() {
+  const dots = stageDotsEl.querySelectorAll(".dot");
+  dots.forEach((d, i) => {
+    d.classList.toggle("active", growthMode && i === growthStage);
+  });
+  stageDotsEl.style.visibility = growthMode ? "visible" : "hidden";
+}
+
+function poolForFilter() {
+  if (currentFilter === "all") return QUESTIONS.map((_, i) => i);
+  return poolForLevel(currentFilter);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 同期モード時は、既にグループ内の誰かが引いたカードをなるべく避けて
+// ローカルの山札から1枚取り出す（山札自体は端末ごとに独立しているため
+// 「厳密に全員で被りなし」までは保証しない、ベストエフォートの重複回避）
+function popPreferringUnseen(arr) {
+  if (syncEnabled) {
+    for (let i = arr.length - 1; i >= 0; i--) {
+      if (!groupSeenIdx.has(arr[i])) {
+        const idx = arr[i];
+        arr.splice(i, 1);
+        return idx;
+      }
+    }
+  }
+  return arr.pop();
+}
+
+function resetDeck() {
+  isFlipped = false;
+  currentIndex = null;
+  drawnCount = 0;
+  cardEl.classList.remove("flipped");
+  questionTextEl.textContent = "ボタンを押してスタート";
+  tagEl.textContent = "";
+  tagEl.className = "level-tag";
+  cardNumberEl.textContent = "";
+  resetLink.style.display = "none";
+
+  if (growthMode) {
+    growthStage = 0;
+    growthDecks = {};
+    LEVELS.forEach(lv => { growthDecks[lv] = shuffle(poolForLevel(lv)); });
+    filtersEl.classList.add("disabled");
+  } else {
+    deck = shuffle(poolForFilter());
+    filtersEl.classList.remove("disabled");
+  }
+  updateStageDots();
+  updateStatus();
+}
+
+function updateStatus() {
+  if (growthMode) {
+    const remainInStage = growthDecks[LEVELS[growthStage]] ? growthDecks[LEVELS[growthStage]].length : 0;
+    const stageLabel = growthStage < LEVELS.length ? LEVEL_META[LEVELS[growthStage]].label : "花";
+    statusEl.textContent = `今は「${stageLabel}」の段階・残り ${remainInStage}問（全体 ${drawnCount}/100問 出題済み）`;
+  } else {
+    const total = poolForFilter().length;
+    statusEl.textContent = `残り ${deck.length} / 全 ${total} 問`;
+  }
+}
+
+// idxのカードを表示する（山札には触れない、表示専用の関数）。
+// 既にカードが表になっている場合は、一度裏返してから新しい内容を見せる。
+function revealCard(idx) {
+  const doReveal = () => {
+    const q = QUESTIONS[idx];
+    const meta = LEVEL_META[q.c];
+    questionTextEl.textContent = q.t;
+    tagEl.innerHTML = ICONS[meta.icon] + "<span>" + meta.label + " " + meta.sub + "</span>";
+    tagEl.className = "level-tag " + q.c;
+    currentIndex = idx;
+    drawnCount++;
+    cardNumberEl.textContent = `${drawnCount}枚目`;
+    cardEl.classList.add("flipped");
+    isFlipped = true;
+    drawBtn.textContent = "次のカードへ";
+  };
+  if (cardEl.classList.contains("flipped")) {
+    cardEl.classList.remove("flipped");
+    setTimeout(doReveal, 380);
+  } else {
+    doReveal();
+  }
+}
+
+// 自分がカードを引いたときの処理：表示 + （同期ONなら）みんなに配信
+function localDraw(idx) {
+  lastAppliedIdx = idx;
+  groupSeenIdx.add(idx);
+  lastDrawnByEl.textContent = "あなたが引きました";
+  revealCard(idx);
+  publishDraw(idx);
+}
+
+function drawCard() {
+  if (isFlipped) {
+    cardEl.classList.remove("flipped");
+    isFlipped = false;
+    drawBtn.textContent = "カードを引く";
+    return;
+  }
+
+  if (growthMode) {
+    while (growthStage < LEVELS.length && growthDecks[LEVELS[growthStage]].length === 0) {
+      growthStage++;
+    }
+    if (growthStage >= LEVELS.length) {
+      resetLink.style.display = "inline-block";
+      statusEl.textContent = "種→芽→花、すべて出題しました。最初からやり直せます。";
+      return;
+    }
+    const level = LEVELS[growthStage];
+    const idx = popPreferringUnseen(growthDecks[level]);
+    localDraw(idx);
+    updateStageDots();
+    updateStatus();
+    return;
+  }
+
+  if (deck.length === 0) {
+    resetLink.style.display = "inline-block";
+    statusEl.textContent = "全問出題しました。最初からやり直せます。";
+    return;
+  }
+  const idx = popPreferringUnseen(deck);
+  localDraw(idx);
+  updateStatus();
+}
+
+// ---- 同期ネットワーキング ----
+
+function randomRoomCode(len) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 紛らわしい文字(0/O, 1/I)は除外
+  let out = "";
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function topicUrl(suffix) {
+  return `${NTFY_BASE}/${ROOM_TOPIC_PREFIX}${roomCode}${suffix}`;
+}
+
+function setSyncStatus(state, text) {
+  syncStatusEl.innerHTML = `<span class="sync-dot ${state}"></span><span>${text}</span>`;
+}
+
+async function publishDraw(idx) {
+  if (!syncEnabled || !roomCode) return;
+  const q = QUESTIONS[idx];
+  const payload = { idx, level: q.c, by: clientId, name: myName || "" };
+  try {
+    // カスタムヘッダー（X-Title等）を付けるとCORSのプリフライトが発生し、
+    // 実機のntfy.shで正しく処理されるか検証できなかったため、
+    // プリフライト無しで送れるシンプルなPOSTのみにしている（検証済みの形）
+    await fetch(topicUrl(""), { method: "POST", body: JSON.stringify(payload) });
+    setSyncStatus("online", "みんなに送信しました");
+  } catch (err) {
+    setSyncStatus("offline", "送信できませんでした（ネットワークをご確認ください）");
+  }
+}
+
+function applyRemoteDraw(payload) {
+  if (typeof payload.idx !== "number" || !QUESTIONS[payload.idx]) return;
+  groupSeenIdx.add(payload.idx);
+  if (payload.idx === lastAppliedIdx) return; // 既に表示中のカードと同じなら何もしない
+  lastAppliedIdx = payload.idx;
+  const whoText = payload.by === clientId
+    ? "あなたが引きました"
+    : (payload.name ? `${payload.name}さんが引きました` : "他の参加者が引きました");
+  lastDrawnByEl.textContent = whoText;
+  revealCard(payload.idx);
+  updateStatus();
+}
+
+async function pollOnce() {
+  if (!syncEnabled || !roomCode) return;
+  try {
+    const res = await fetch(topicUrl(`/json?poll=1&since=${encodeURIComponent(sinceCursor)}`));
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const bodyText = await res.text();
+    const lines = bodyText.split("\n").map(l => l.trim()).filter(Boolean);
+    lines.forEach(line => {
+      let msg;
+      try { msg = JSON.parse(line); } catch (e) { return; }
+      if (msg.event !== "message" || !msg.id) return;
+      if (processedMsgIds.has(msg.id)) return;
+      processedMsgIds.add(msg.id);
+      sinceCursor = msg.id;
+      let payload;
+      try { payload = JSON.parse(msg.message); } catch (e) { return; }
+      applyRemoteDraw(payload);
+    });
+    setSyncStatus("online", "みんなと同期中");
+  } catch (err) {
+    setSyncStatus("offline", "オフライン（自分のカードだけ表示中）");
+  }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollOnce();
+  pollTimer = setInterval(pollOnce, 2500);
+}
+
+function stopPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+}
+
+// このファイル自体に焼き込まれた固定コード。
+// 「同じリンクをネット越しに共有する」運用ではなく「同じファイルをダウンロードして
+// それぞれの端末で個別に開く」運用でも全員が自動的に同じ部屋に入れるよう、
+// URLパラメータが無い場合はここをデフォルトの部屋として使う。
+const BAKED_ROOM_CODE = "DINNER01";
+
+function initRoom() {
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = (params.get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (fromUrl && fromUrl.length >= 4) {
+    roomCode = fromUrl.slice(0, 10);
+  } else {
+    roomCode = BAKED_ROOM_CODE;
+    try {
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.set("r", roomCode);
+      window.history.replaceState({}, "", newUrl.toString());
+    } catch (err) { /* URL操作に失敗しても致命的ではないので無視 */ }
+  }
+  roomCodeDisplay.textContent = roomCode;
+  sinceCursor = Math.floor(Date.now() / 1000);
+  if (syncEnabled) startPolling();
+}
+
+function switchRoom(newCodeRaw) {
+  const newCode = (newCodeRaw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+  if (newCode.length < 4) return false;
+  roomCode = newCode;
+  roomCodeDisplay.textContent = roomCode;
+  processedMsgIds.clear();
+  groupSeenIdx.clear();
+  lastAppliedIdx = null;
+  sinceCursor = Math.floor(Date.now() / 1000);
+  try {
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set("r", roomCode);
+    window.history.replaceState({}, "", newUrl.toString());
+  } catch (err) { /* ignore */ }
+  if (syncEnabled) startPolling();
+  return true;
+}
+
+function bindTap(el, handler) {
+  // デバウンスは要素ごとに独立させる（グローバル共有だと、別のボタンを連続で
+  // 操作したときに後発のタップが無視されてしまうバグがあったため修正）
+  let lastActionAt = 0;
+  const wrapped = (e) => {
+    const now = Date.now();
+    if (now - lastActionAt < 300) return;
+    lastActionAt = now;
+    handler(e);
+  };
+  el.addEventListener("click", wrapped);
+  el.addEventListener("touchend", (e) => { e.preventDefault(); wrapped(e); }, { passive: false });
+}
+
+function fallbackCopy(text, onDone) {
+  try {
+    const tmp = document.createElement("textarea");
+    tmp.value = text;
+    tmp.style.position = "fixed";
+    tmp.style.opacity = "0";
+    document.body.appendChild(tmp);
+    tmp.focus();
+    tmp.select();
+    document.execCommand("copy");
+    document.body.removeChild(tmp);
+    onDone();
+  } catch (err) {
+    copyLinkBtn.textContent = "コピー失敗（手動で選択してください）";
+  }
+}
+
+function showDebugError(message) {
+  const banner = document.getElementById("debug-banner");
+  if (!banner) return;
+  banner.style.display = "block";
+  banner.textContent = "動作エラーが発生しました: " + message + "（この文言をスクリーンショットで送ってください）";
+}
+
+window.addEventListener("error", (e) => {
+  showDebugError((e && e.message) ? e.message : "unknown error");
+});
+
+try {
+  bindTap(cardEl, drawCard);
+  bindTap(drawBtn, drawCard);
+  bindTap(resetLink, resetDeck);
+  bindTap(growthToggleEl, () => {
+    growthMode = !growthMode;
+    growthToggleEl.classList.toggle("on", growthMode);
+    resetDeck();
+  });
+  bindTap(syncToggleEl, () => {
+    syncEnabled = !syncEnabled;
+    syncToggleEl.classList.toggle("on", syncEnabled);
+    if (syncEnabled) {
+      startPolling();
+    } else {
+      stopPolling();
+      setSyncStatus("offline", "同期オフ（自分の画面だけで動作中）");
+    }
+  });
+  bindTap(copyLinkBtn, () => {
+    const url = window.location.href;
+    const done = () => {
+      copyLinkBtn.textContent = "コピーしました！";
+      copyLinkBtn.classList.add("copied");
+      setTimeout(() => { copyLinkBtn.textContent = "リンクをコピー"; copyLinkBtn.classList.remove("copied"); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+    } else {
+      fallbackCopy(url, done);
+    }
+  });
+  nameInputEl.addEventListener("input", () => { myName = nameInputEl.value.trim().slice(0, 12); });
+  bindTap(roomChangeLink, () => {
+    roomChangeRow.classList.toggle("open");
+    if (roomChangeRow.classList.contains("open")) roomChangeInput.focus();
+  });
+  bindTap(roomChangeApplyBtn, () => {
+    if (switchRoom(roomChangeInput.value)) {
+      roomChangeRow.classList.remove("open");
+      roomChangeInput.value = "";
+    }
+  });
+
+  buildFilters();
+  buildStageDots();
+  resetDeck();
+  initRoom();
+
+  if (!filtersEl.children.length) {
+    showDebugError("初期化は完了しましたがフィルターボタンが生成されていません。");
+  }
+} catch (err) {
+  showDebugError(err && err.message ? err.message : String(err));
+}
+</script>
+
+</body>
+</html>
